@@ -1,0 +1,44 @@
+10:35:53.1691882 [0%] Start. Project root: D:\Java\tizkererlekurman
+10:35:53.1851891 [2%] Input OSM: D:\Java\tizkererlekurman\data\imported\osmsidewalk\overpass-full.json
+10:35:55.4106484 Parsed OSM elements: 100000 / 233243
+10:35:55.6257039 Parsed OSM elements: 200000 / 233243
+10:35:55.692688 [10%] OSM elements loaded: 233243
+10:35:55.6936882 [12%] Loading apartment hints: data\imported\osmsidewalk\apartments.json
+10:35:55.7768771 [16%] Apartment hints loaded: 6150
+10:35:55.7768771 [18%] Extracting residential buildings
+10:35:56.7464792 [20%] Residential buildings: 128869
+10:35:56.7464792 [24%] Building pedestrian graph
+10:35:57.0314699 Walkable ways used: 54343
+10:35:57.1764525 [35%] Graph nodes: 224014, edges: 251799
+10:35:57.4044544 [42%] Forest/park polygons: 4457
+10:35:57.410451 Mode all-forest-park: creating entry points via sampled boundary
+10:35:58.7160848 Mode all-forest-park: entry points after graph snap/dedup: 39969
+10:35:58.7210918 Mode all-forest-park: running multi-source Dijkstra up to 5000.0 m
+10:35:58.761089 Dijkstra settled graph nodes within limit: 25000
+10:35:58.7780854 Dijkstra settled graph nodes within limit: 50000
+10:35:58.798087 Dijkstra settled graph nodes within limit: 75000
+10:35:58.8200878 Dijkstra settled graph nodes within limit: 100000
+10:35:58.8350877 Dijkstra settled graph nodes within limit: 125000
+10:35:58.8480843 Dijkstra settled graph nodes within limit: 150000
+10:35:58.8600855 Dijkstra settled graph nodes within limit: 175000
+10:35:58.8690841 Dijkstra settled graph nodes within limit: 200000
+10:35:58.8770858 Dijkstra complete. Reached nodes: 217437
+10:35:58.8780875 Mode all-forest-park: assigning houses to nearest reachable entry
+10:35:59.7962108 Mode all-forest-park: building route trees
+10:35:59.8592085 Mode all-forest-park: writing CSV, GeoJSON, PNG
+10:36:03.6929839 Files written for all-forest-park: D:\Java\tizkererlekurman\data\output\all-forest-park-entrances.csv, D:\Java\tizkererlekurman\data\output\all-forest-park-house-assignments.csv, D:\Java\tizkererlekurman\data\output\all-forest-park-areas.geojson, D:\Java\tizkererlekurman\data\output\all-forest-park-entry-trees.geojson
+10:36:11.1785914 [55%] Mode all-forest-park complete. Assignments: 123246, PNG: D:\Java\tizkererlekurman\data\output\all-forest-park.png (8800x7200)
+10:36:11.1795899 Lebyazhye source: protected-area objects from D:\Java\tizkererlekurman\data\imported\lebyazhye-overpass-boundaries.json
+10:36:11.2005919 [10%] OSM elements loaded: 363
+10:36:11.206591 [68%] Lebyazhye/OOPT polygons: 1
+10:36:11.206591 Mode lebyazhye: creating entry points via walkable graph / OOPT boundary crossings
+10:36:11.3166102 Boundary crossings processed: 1 / 1, entries added for area: 9
+10:36:11.3166102 Mode lebyazhye: entry points after graph snap/dedup: 9
+10:36:11.3175942 Mode lebyazhye: running multi-source Dijkstra up to 5000.0 m
+10:36:11.3215914 Dijkstra complete. Reached nodes: 3708
+10:36:11.3215914 Mode lebyazhye: assigning houses to nearest reachable entry
+10:36:12.0167864 Mode lebyazhye: building route trees
+10:36:12.0207743 Mode lebyazhye: writing CSV, GeoJSON, PNG
+10:36:12.2707918 Files written for lebyazhye: D:\Java\tizkererlekurman\data\output\lebyazhye-entrances.csv, D:\Java\tizkererlekurman\data\output\lebyazhye-house-assignments.csv, D:\Java\tizkererlekurman\data\output\lebyazhye-areas.geojson, D:\Java\tizkererlekurman\data\output\lebyazhye-entry-trees.geojson
+10:36:16.0464457 [82%] Mode lebyazhye complete. Assignments: 2461, PNG: D:\Java\tizkererlekurman\data\output\lebyazhye.png (8800x7200)
+10:36:16.0844315 [100%] Done. Generated files are in D:\Java\tizkererlekurman\data\output

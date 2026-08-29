@@ -1213,18 +1213,16 @@ public class App {
         if (highway.isEmpty()) {
             return false;
         }
-        if ("no".equals(tagValue(tags, "access")) || "private".equals(tagValue(tags, "access"))
-                || "no".equals(tagValue(tags, "foot"))) {
+        if ("no".equals(tagValue(tags, "access")) || "no".equals(tagValue(tags, "foot"))) {
             return false;
         }
-        if (Set.of("footway", "path", "pedestrian", "steps", "living_street", "residential",
-                "service", "unclassified", "track", "cycleway").contains(highway)) {
-            return true;
+        if (Set.of("motorway", "motorway_link", "trunk", "trunk_link", "construction", "proposed",
+                "raceway", "bus_guideway", "escape").contains(highway)) {
+            return false;
         }
-        if (Set.of("primary", "secondary", "tertiary").contains(highway)) {
-            return tags.containsKey("sidewalk") || "yes".equals(tagValue(tags, "foot"));
-        }
-        return false;
+        return Set.of("footway", "path", "pedestrian", "steps", "corridor", "living_street", "residential",
+                "service", "services", "unclassified", "track", "cycleway", "road", "tertiary",
+                "tertiary_link", "secondary", "secondary_link", "primary", "primary_link").contains(highway);
     }
 
     static boolean isForestOrPark(Map<String, String> tags) {

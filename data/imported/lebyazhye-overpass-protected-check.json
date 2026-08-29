@@ -1,0 +1,654 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-08-29T07:35:20Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 40438343,
+  "bounds": {
+    "minlat": 55.8458239,
+    "minlon": 49.0500061,
+    "maxlat": 55.8504634,
+    "maxlon": 49.0506770
+  },
+  "tags": {
+    "highway": "unclassified",
+    "name": "Хлебозаводская улица",
+    "name:ru": "Хлебозаводская улица",
+    "postal_code": "420006"
+  }
+},
+{
+  "type": "way",
+  "id": 46146589,
+  "bounds": {
+    "minlat": 55.8337687,
+    "minlon": 48.9557329,
+    "maxlat": 55.8390791,
+    "maxlon": 48.9646585
+  },
+  "tags": {
+    "intermittent": "no",
+    "name": "Малое Лебяжье озеро",
+    "name:en": "Smaller Swan Lake",
+    "name:ja": "レヴャージエ",
+    "name:ru": "Малое Лебяжье озеро",
+    "name:tt": "Кече Аккош күле",
+    "natural": "water",
+    "salt": "no",
+    "source": "IRS",
+    "status": "озеро",
+    "tidal": "no",
+    "water": "lake"
+  }
+},
+{
+  "type": "way",
+  "id": 70039065,
+  "bounds": {
+    "minlat": 55.8217726,
+    "minlon": 48.8967523,
+    "maxlat": 55.8265971,
+    "maxlon": 48.9128409
+  },
+  "tags": {
+    "leisure": "nature_reserve",
+    "name": "Юдинский заповедник",
+    "name:ru": "Юдинский заповедник",
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 71169614,
+  "bounds": {
+    "minlat": 55.8287837,
+    "minlon": 49.0937850,
+    "maxlat": 55.8297777,
+    "maxlon": 49.0960050
+  },
+  "tags": {
+    "addr:housenumber": "57А",
+    "addr:street": "проспект Ибрагимова",
+    "amenity": "kindergarten",
+    "barrier": "fence",
+    "check_date": "2025-07-12",
+    "contact:email": "madou346@mail.ru",
+    "contact:phone": "+7 843 5611069",
+    "contact:website": "https://edu.tatar.ru/nsav/page85898.htm",
+    "education_level:preschool": "yes",
+    "education_profile:general": "yes",
+    "education_system:ru_standard": "yes",
+    "name": "Детский сад № 346 «Белый лебедь»",
+    "name:ru": "Детский сад № 346 «Белый лебедь»",
+    "official_name": "Муниципальное автономное дошкольное образовательное учреждение «Детский сад №346 комбинированного вида с татарским языком воспитания и обучения» Ново-Савиновского района г.Казани.",
+    "operator:type": "government",
+    "ref": "346"
+  }
+},
+{
+  "type": "way",
+  "id": 72775353,
+  "bounds": {
+    "minlat": 55.8738161,
+    "minlon": 49.0620518,
+    "maxlat": 55.8842481,
+    "maxlon": 49.0631944
+  },
+  "tags": {
+    "alt_name": "улица Успенского",
+    "highway": "residential",
+    "name": "улица Глеба Успенского"
+  }
+},
+{
+  "type": "way",
+  "id": 73257036,
+  "bounds": {
+    "minlat": 55.8417391,
+    "minlon": 49.0458674,
+    "maxlat": 55.8476701,
+    "maxlon": 49.0495999
+  },
+  "tags": {
+    "industrial": "bakery",
+    "landuse": "industrial",
+    "man_made": "works",
+    "name": "Хлебозавод № 2",
+    "name:ru": "Хлебозавод № 2",
+    "product": "bakery_products"
+  }
+},
+{
+  "type": "way",
+  "id": 73658824,
+  "bounds": {
+    "minlat": 55.8200519,
+    "minlon": 49.0415675,
+    "maxlat": 55.8217832,
+    "maxlon": 49.0437053
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Лебяжья улица"
+  }
+},
+{
+  "type": "way",
+  "id": 73833558,
+  "bounds": {
+    "minlat": 55.8257390,
+    "minlon": 49.0736438,
+    "maxlat": 55.8268464,
+    "maxlon": 49.0757708
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "barrier": "fence",
+    "contact:email": "Ds107.kzn@tatar.ru",
+    "contact:phone": "+7 843 5550111",
+    "contact:website": "https://edu.tatar.ru/moskow/page85853.htm",
+    "education_level:preschool": "yes",
+    "education_profile:general": "yes",
+    "education_system:ru_standard": "yes",
+    "name": "Детский сад № 107 «Гуси-лебеди»",
+    "official_name": "МАДОУ \"Детский сад № 107 комбинированного вида\" Московского района г.Казани",
+    "ref": "107"
+  }
+},
+{
+  "type": "way",
+  "id": 91856605,
+  "bounds": {
+    "minlat": 55.7968855,
+    "minlon": 49.1178534,
+    "maxlat": 55.7971169,
+    "maxlon": 49.1187969
+  },
+  "tags": {
+    "addr:city": "Казань",
+    "addr:housenumber": "19",
+    "addr:street": "улица Карла Маркса",
+    "building": "office",
+    "building:levels": "2",
+    "heritage": "4",
+    "historic": "building",
+    "name": "Жилой дом Лебедева",
+    "name:ru": "Жилой дом Лебедева",
+    "ref:egrokn": "161711110060005",
+    "wikidata": "Q130379315"
+  }
+},
+{
+  "type": "way",
+  "id": 91856633,
+  "bounds": {
+    "minlat": 55.7977893,
+    "minlon": 49.1163051,
+    "maxlat": 55.7979449,
+    "maxlon": 49.1166047
+  },
+  "tags": {
+    "addr:city": "Казань",
+    "addr:housenumber": "22",
+    "addr:street": "Большая Красная улица",
+    "building": "college",
+    "building:levels": "2",
+    "building:material": "brick",
+    "name": "Дом Лебедева",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "way",
+  "id": 170212236,
+  "bounds": {
+    "minlat": 55.8373814,
+    "minlon": 48.9726929,
+    "maxlat": 55.8392584,
+    "maxlon": 48.9761045
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "улица Озеро Лебяжье"
+  }
+},
+{
+  "type": "way",
+  "id": 175850463,
+  "bounds": {
+    "minlat": 55.7901476,
+    "minlon": 49.1095688,
+    "maxlat": 55.7903922,
+    "maxlon": 49.1099139
+  },
+  "tags": {
+    "bridge": "viaduct",
+    "bridge:name": "Лебедевский мост",
+    "highway": "residential",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "RU:urban",
+    "maxweight": "5",
+    "name": "Лебедевский мост",
+    "sidewalk:both": "separate",
+    "smoothness": "intermediate",
+    "surface": "sett"
+  }
+},
+{
+  "type": "way",
+  "id": 261208472,
+  "bounds": {
+    "minlat": 55.8316270,
+    "minlon": 48.9290730,
+    "maxlat": 55.8345875,
+    "maxlon": 48.9350445
+  },
+  "tags": {
+    "name": "Сухое Лебяжье",
+    "name:en": "Dry Swan lake",
+    "name:ru": "Сухое Лебяжье",
+    "name:tt": "Коры Аккош күле",
+    "natural": "wetland",
+    "salt": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 372680488,
+  "bounds": {
+    "minlat": 55.9029835,
+    "minlon": 48.7392798,
+    "maxlat": 55.9082136,
+    "maxlon": 48.7501250
+  },
+  "tags": {
+    "leisure": "nature_reserve",
+    "name": "Дендрарий",
+    "name:en": "Arboretum",
+    "name:ru": "Дендрарий",
+    "name:tt": "Арборын",
+    "official_name": "Волжско-камсий государственный природный биосферный заповедник",
+    "website": "http://www.vkgz.ru"
+  }
+},
+{
+  "type": "way",
+  "id": 615117190,
+  "bounds": {
+    "minlat": 55.8340550,
+    "minlon": 48.9623079,
+    "maxlat": 55.8375377,
+    "maxlon": 48.9663321
+  },
+  "tags": {
+    "highway": "unclassified",
+    "name": "улица Озеро Лебяжье"
+  }
+},
+{
+  "type": "way",
+  "id": 617620004,
+  "bounds": {
+    "minlat": 55.7816037,
+    "minlon": 48.9490160,
+    "maxlat": 55.7832597,
+    "maxlon": 48.9553938
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Хлебзавод Печищи"
+  }
+},
+{
+  "type": "way",
+  "id": 641993302,
+  "bounds": {
+    "minlat": 55.7901067,
+    "minlon": 49.1095090,
+    "maxlat": 55.7904415,
+    "maxlon": 49.1099636
+  },
+  "tags": {
+    "bridge:structure": "humpback",
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Лебедевский мост"
+  }
+},
+{
+  "type": "way",
+  "id": 699814741,
+  "bounds": {
+    "minlat": 55.8295083,
+    "minlon": 48.9368769,
+    "maxlat": 55.8344156,
+    "maxlon": 48.9585450
+  },
+  "tags": {
+    "name": "Большое Лебяжье",
+    "name:en": "Greater Swan",
+    "name:ru": "Большое Лебяжье",
+    "name:tt": "Олы Аккош күле",
+    "natural": "water",
+    "status": "озеро",
+    "water": "lake",
+    "wikidata": "Q129083163"
+  }
+},
+{
+  "type": "way",
+  "id": 699814743,
+  "bounds": {
+    "minlat": 55.8310613,
+    "minlon": 48.9509086,
+    "maxlat": 55.8332020,
+    "maxlon": 48.9587101
+  },
+  "tags": {
+    "leisure": "beach_resort",
+    "name": "Большое Лебяжье",
+    "name:en": "Swan Lake",
+    "name:ru": "Большое Лебяжье",
+    "name:tt": "Аккош күле",
+    "natural": "beach",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 784730671,
+  "bounds": {
+    "minlat": 55.8406410,
+    "minlon": 49.0504761,
+    "maxlat": 55.8412354,
+    "maxlon": 49.0510589
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Хлебозаводская улица",
+    "name:ru": "Хлебозаводская улица",
+    "postal_code": "420006"
+  }
+},
+{
+  "type": "way",
+  "id": 1228664611,
+  "bounds": {
+    "minlat": 55.8295937,
+    "minlon": 48.9369729,
+    "maxlat": 55.8343520,
+    "maxlon": 48.9582714
+  },
+  "tags": {
+    "name": "Лыжная трасса на Лебяжьем озере",
+    "oneway": "yes",
+    "piste:difficulty": "novice",
+    "piste:grooming": "skating",
+    "piste:type": "nordic"
+  }
+},
+{
+  "type": "way",
+  "id": 1422929668,
+  "bounds": {
+    "minlat": 55.8412354,
+    "minlon": 49.0503060,
+    "maxlat": 55.8458239,
+    "maxlon": 49.0507569
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Хлебозаводская улица",
+    "name:ru": "Хлебозаводская улица",
+    "postal_code": "420006"
+  }
+},
+{
+  "type": "relation",
+  "id": 1298301,
+  "bounds": {
+    "minlat": 55.8542759,
+    "minlon": 49.0844236,
+    "maxlat": 55.8795900,
+    "maxlon": 49.1476032
+  },
+  "tags": {
+    "from": "жилой массив Борисоглебское",
+    "name": "Автобус 42: пос.Борисоглебское → КДК им.Ленина",
+    "network": "city",
+    "operator": "ПАТП-2",
+    "public_transport:version": "2",
+    "ref": "42",
+    "route": "bus",
+    "to": "КДК им.Ленина",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 2227779,
+  "bounds": {
+    "minlat": 55.8719380,
+    "minlon": 48.6764745,
+    "maxlat": 55.9519616,
+    "maxlon": 48.8693975
+  },
+  "tags": {
+    "leisure": "nature_reserve",
+    "name": "Раифский участок Волжско-Камского заповедника",
+    "name:en": "Raifa section of the Volga-Kama Reserve",
+    "name:ru": "Раифский участок Волжско-Камского заповедника",
+    "name:tt": "Идел-Кама тыюлыгының Раифа участогы",
+    "type": "multipolygon",
+    "wikidata": "Q4123150",
+    "wikipedia": "ru:Волжско-Камский заповедник"
+  }
+},
+{
+  "type": "relation",
+  "id": 9327645,
+  "bounds": {
+    "minlat": 55.8507280,
+    "minlon": 49.1002162,
+    "maxlat": 55.8783414,
+    "maxlon": 49.1630428
+  },
+  "tags": {
+    "aerodrome:type": "military/private",
+    "aeroway": "aerodrome",
+    "ele": "65",
+    "icao": "UWKG",
+    "military": "airfield",
+    "name": "Борисоглебское",
+    "name:en": "Borisoglebskoye",
+    "name:ru": "Борисоглебское",
+    "type": "multipolygon",
+    "wikidata": "Q4094061",
+    "wikipedia": "ru:Борисоглебское (аэродром)"
+  }
+},
+{
+  "type": "relation",
+  "id": 14868031,
+  "bounds": {
+    "minlat": 55.8380232,
+    "minlon": 48.9644720,
+    "maxlat": 55.8381179,
+    "maxlon": 48.9645465
+  },
+  "tags": {
+    "name": "Озеро Лебяжье",
+    "name:ja": "レヴャージエ",
+    "name:ru": "Озеро Лебяжье",
+    "name:tt": "Лебяжье куле",
+    "public_transport": "stop_area",
+    "public_transport:version": "2",
+    "type": "public_transport"
+  }
+},
+{
+  "type": "relation",
+  "id": 14868032,
+  "bounds": {
+    "minlat": 55.8379896,
+    "minlon": 48.9635170,
+    "maxlat": 55.8380645,
+    "maxlon": 48.9635863
+  },
+  "tags": {
+    "name": "Озеро Лебяжье",
+    "name:ja": "レヴャージエ",
+    "name:ru": "Озеро Лебяжье",
+    "name:tt": "Лебяжье куле",
+    "public_transport": "stop_area",
+    "public_transport:version": "2",
+    "type": "public_transport"
+  }
+},
+{
+  "type": "relation",
+  "id": 15582605,
+  "bounds": {
+    "minlat": 55.7859331,
+    "minlon": 49.1029826,
+    "maxlat": 55.7868083,
+    "maxlon": 49.1040936
+  },
+  "tags": {
+    "addr:city": "Казань",
+    "addr:housenumber": "13",
+    "addr:postcode": "420021",
+    "addr:street": "улица Нариманова",
+    "building": "yes",
+    "building:levels": "6",
+    "name": "Хлебо-бараночный комбинат",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 16765815,
+  "bounds": {
+    "minlat": 55.8324233,
+    "minlon": 48.9772751,
+    "maxlat": 55.8328732,
+    "maxlon": 48.9805935
+  },
+  "tags": {
+    "name": "Лебяжье",
+    "public_transport": "stop_area",
+    "railway": "facility",
+    "type": "public_transport"
+  }
+},
+{
+  "type": "relation",
+  "id": 16773774,
+  "bounds": {
+    "minlat": 55.8543153,
+    "minlon": 49.0854319,
+    "maxlat": 55.8795900,
+    "maxlon": 49.1476032
+  },
+  "tags": {
+    "from": "КДК им.Ленина",
+    "name": "Автобус 42: КДК им.Ленина → пос.Борисоглебское",
+    "network": "city",
+    "operator": "ПАТП-2",
+    "public_transport:version": "2",
+    "ref": "42",
+    "route": "bus",
+    "to": "жилой массив Борисоглебское",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 17926151,
+  "bounds": {
+    "minlat": 55.3784400,
+    "minlon": 48.5262900,
+    "maxlat": 55.8391700,
+    "maxlon": 49.1760700
+  },
+  "tags": {
+    "boundary": "protected_area",
+    "name": "Волжские просторы",
+    "name:ru": "Волжские просторы",
+    "operator": "Государственный комитет Республики Татарстан по биологическим ресурсам",
+    "operator:wikidata": "Q97231040",
+    "protect_class": "4",
+    "protection_title": "Государственный природный заказник регионального значения",
+    "site_ownership": "regional",
+    "start_date": "2019-12-30",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 18108370,
+  "bounds": {
+    "minlat": 55.7692826,
+    "minlon": 48.9586999,
+    "maxlat": 55.7793740,
+    "maxlon": 48.9688879
+  },
+  "tags": {
+    "boundary": "protected_area",
+    "name": "Каменный овраг",
+    "protect_class": "3",
+    "protection_title": "Памятник природы «Каменный овраг»",
+    "site_ownership": "regional",
+    "source": "https://www.protectedplanet.net/555711152;https://ojm.tatar.ru/pochvennie-pamyatniki-prirodi.htm?pub_id=1697241",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 18117531,
+  "bounds": {
+    "minlat": 55.7762231,
+    "minlon": 48.7151922,
+    "maxlat": 55.7870782,
+    "maxlon": 48.7537657
+  },
+  "tags": {
+    "leisure": "nature_reserve",
+    "name": "Зоостанция КГУ – массив Дачный",
+    "protect_class": "3",
+    "protection_title": "Памятник природы регионального значения «ЗоостанцияКГУ – массив Дачный»",
+    "site_ownership": "regional",
+    "source": "https://www.protectedplanet.net/555710820",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 18117545,
+  "bounds": {
+    "minlat": 55.7961549,
+    "minlon": 48.9778595,
+    "maxlat": 55.8021641,
+    "maxlon": 48.9990529
+  },
+  "tags": {
+    "leisure": "nature_reserve",
+    "name": "Дубки",
+    "name:ru": "Дубки",
+    "protect_class": "3",
+    "protection_title": "Памятник природы регионального значения «Массив",
+    "site_ownership": "regional",
+    "source": "https://ojm.tatar.ru/landshaftnie.htm?pub_id=1685605;https://www.protectedplanet.net/555707570",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

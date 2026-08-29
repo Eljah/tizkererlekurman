@@ -1,2 +1,4 @@
 # Project exclude paths
 /target/
+/.idea/
+/data/imported/osmsidewalk/overpass-full.json
