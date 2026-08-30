@@ -25,7 +25,7 @@
 
 В качестве кейса я взял Казань и городской лесопарк Лебяжье. В результате получился Java/Maven-проект `tizkererlekurman`, который работает с локально закешированными геоданными, строит пешеходный граф, считает ближайшие входы в зеленые зоны и рендерит карту нагрузки.
 
-![Строгий режим Лебяжьего: ООПТ, входы, веса и деревья пеших маршрутов](https://raw.githubusercontent.com/Eljah/tizkererlekurman/master/docs/habr-images/lebyazhye.jpg)
+![Строгий режим Лебяжьего: ООПТ, входы, веса и деревья пеших маршрутов](https://habrastorage.org/webt/c1/5f/cc/c15fcc3a6172db4f9ed35c3fe762cd28.jpg)
 
 <cut/>
 
@@ -220,7 +220,7 @@ data/imported/lebyazhye-parcel-fetch-report.csv
 
 Для строгого режима Лебяжьего после сборки кадастровых участков получилось 25 полигонов, 480 точек входа через границу и 8186 назначенных жилых домов в пределах расчетного ограничения.
 
-![Общий режим: все леса и парки из OSM, входы и деревья маршрутов](https://raw.githubusercontent.com/Eljah/tizkererlekurman/master/docs/habr-images/all-forest-park.jpg)
+![Общий режим: все леса и парки из OSM, входы и деревья маршрутов](https://habrastorage.org/webt/51/a5/c8/51a5c885c667943e34d5c52304d755b0.jpg)
 
 Технически проект специально оставлен без тяжелого GIS-стека. В `pom.xml` всего две прикладные зависимости:
 
@@ -470,11 +470,11 @@ lebyazhye-10km.*
 
 Это нужно не только для картинки. По росту `house-assignments.csv` и `entry-trees.geojson` видно, как лес постепенно "подключает" разные районы города по мере увеличения допустимой пешей дистанции.
 
-![Лебяжье, ограничение 1 км пешком](https://raw.githubusercontent.com/Eljah/tizkererlekurman/master/docs/habr-images/lebyazhye-01km.jpg)
+![Лебяжье, ограничение 1 км пешком](https://habrastorage.org/webt/c7/b8/cb/c7b8cb5f50f0be06822b614c7393f2b2.jpg)
 
-![Лебяжье, ограничение 5 км пешком](https://raw.githubusercontent.com/Eljah/tizkererlekurman/master/docs/habr-images/lebyazhye-05km.jpg)
+![Лебяжье, ограничение 5 км пешком](https://habrastorage.org/webt/2e/8c/47/2e8c4735a9246812d18591907769bf83.jpg)
 
-![Лебяжье, ограничение 10 км пешком](https://raw.githubusercontent.com/Eljah/tizkererlekurman/master/docs/habr-images/lebyazhye-10km.jpg)
+![Лебяжье, ограничение 10 км пешком](https://habrastorage.org/webt/24/db/f2/24dbf252f4632475f1fddb4855015e7b.jpg)
 
 ## Что рендерится
 
