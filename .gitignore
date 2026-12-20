@@ -2,3 +2,5 @@
 /target/
 /.idea/
 /data/imported/osmsidewalk/overpass-full.json
+/site/data/
+/data/output-new/

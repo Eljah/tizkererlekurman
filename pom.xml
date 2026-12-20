@@ -7,7 +7,7 @@
     <groupId>ru.tizkererlekurman</groupId>
     <artifactId>tizkererlekurman</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>tizkererlekurman</name>
+    <name>UrmanRun</name>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>

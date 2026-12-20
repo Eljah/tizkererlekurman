@@ -62,6 +62,10 @@ public class App {
     static final double LEBYAZHYE_LAT = 55.834;
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && "--urmanrun-export".equals(args[0])) {
+            UrmanRunExport.run(args);
+            return;
+        }
         Config config = Config.parse(args);
         if (config.extractLebyazhyeParcels) {
             ParcelExtractor.run(config);
@@ -114,6 +118,10 @@ public class App {
 
             log.stage("18%", "Extracting residential buildings");
             houses = extractHouses(osm, apartmentHints);
+            if (!Boolean.getBoolean("urmanrun.legacyWeights")) {
+                Path codificator = Path.of(System.getProperty("urmanrun.codificator", config.importedDir.resolve("kazan-parking-etl-http/codificator-geo.json").toString()));
+                houses = CodificatorWeights.apply(houses, codificator, log);
+            }
             if (config.limitHouses > 0 && houses.size() > config.limitHouses) {
                 houses = new ArrayList<>(houses.subList(0, config.limitHouses));
                 log.stage("20%", "House limit enabled, using first " + houses.size() + " houses");

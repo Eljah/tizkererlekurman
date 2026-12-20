@@ -1,51 +1,47 @@
-# tizkererlekurman
+# UrmanRun
 
-Java 11/Maven pipeline for Kazan forest and park pedestrian accessibility.
+Карта пешеходной доступности лесов и парков Казани. Историческое имя репозитория: tizkererlekurman.
 
-The project works only with copied local inputs under `data/imported` and writes all generated artifacts to `data/output`.
+**Единственный источник кода расчёта и UI:** `Eljah/tizkererlekurman`, ветка `master`.
+**Публичная витрина:** https://eljah.github.io/yomgaq/UrmanRun/ (`Eljah/yomgaq`, ветка `gh-pages`, каталог `UrmanRun/`). Не хранить расчётный код, адресные сведения или исходные кадастровые файлы в публичном каталоге.
 
-## Build
+## Сборка и перерасчёт
 
-```powershell
-mvn -DskipTests package
+Java 11, Maven:
+
+```sh
+mvn -B package
+java -Xmx6g -jar target/tizkererlekurman-1.0.0-SNAPSHOT.jar --osm /path/to/overpass-full.json --out data/output-new
 ```
 
-## Run full calculation
+С этого этапа расчёт использует `data/imported/kazan-parking-etl-http/codificator-geo.json`.
+Путь можно переопределить JVM-параметром `-Durmanrun.codificator=/path/to/codificator-geo.json`, а прежний вес — `-Durmanrun.legacyWeights=true`.
+Текущий blob файла совпадает с `Eljah/kazan-parking-etl-http:master:osm-cache-big/codificator-geo.json`: `55660c485c17e383ddec509666791e5b4be12b20`. При обновлении копируйте только проверенный файл из закреплённого upstream commit; не используйте latest без паспорта.
+Основной OSM-снимок не находится в Git, поэтому полная пересборка маршрутов требует его восстановления или нового снимка.
 
-```powershell
-D:\Java\jdk-11.0.15\bin\java.exe -Xmx6g -jar target\tizkererlekurman-1.0.0-SNAPSHOT.jar
+## Текущий релиз карты
+
+Исторические маршруты из коммита `d540b0eeaecf3b7b6b06b16ef818f7a0e2964b83`, вес обновлен на базе codificator (геометрия, один дом к одной записи). Первый статический релиз не меняет граф и не пересчитывает расстояния. Старая папка `data/output` сохраняется для воспроизводимости.
+
+```sh
+# site/ содержит UI; data/ создаётся экспортёром.
+java -jar target/tizkererlekurman-1.0.0-SNAPSHOT.jar --urmanrun-export data/output data/imported/kazan-parking-etl-http/codificator-geo.json site d540b0eeaecf3b7b6b06b16ef818f7a0e2964b83
 ```
 
-## Smoke test
+Для нового расчёта передайте новый каталог и точную ревизию/паспорт маршрутов. Если требуется строгое сравнение с историческими весами, сгенерируйте CSV с `-Durmanrun.legacyWeights=true` и примените codificator на этапе экспорта. 
+Экспортёр выдаёт только сетку приблизительно 250 м, входы с агрегированным весом, контуры зелёных территорий и паспорт. Не публикуются исходные адреса или индивидуальные идентификаторы зданий.
+Статическая витрина включает два режима (все леса/парки и Лебяжье), расстояние, долю веса в пределах выбранного порога и нагрузку входов. Пороговые значения 250, 500, 1000, 2000, 3000, 5000 м.
 
-```powershell
-D:\Java\jdk-11.0.15\bin\java.exe -Xmx2g -jar target\tizkererlekurman-1.0.0-SNAPSHOT.jar --limit-houses 500 --sample-step-m 250 --lebyazhye-sample-step-m 20 --image-width 1400 --image-height 1200
-```
+Разделение будущих изменений:
+- `src/main/java/ru/tizkererlekurman/App.java`: определения допустимой сети, входов и маршрутов;
+- `CodificatorWeights.java`: матчинг и веса домов;
+- `UrmanRunExport.java`: контракт публичных данных;
+- `site/`: HTML/CSS/JS и локальный Leaflet;
+- `data/imported/`: зафиксированные исходные данные, `data/output*`: результаты.
 
-## Main outputs
+Публикация: копировать только `site/` (включая сгенерированные `site/data/`) в `UrmanRun/` ветки gh-pages YOMGAQ, сохраняя остальные каталоги и используя fast-forward. Настройки CI и автоматизация полного нового расчёта требуют наличия полного OSM-снимка.
 
-For both modes, `all-forest-park` and `lebyazhye`, the tool generates:
+## Ограничения
+Дом — центроид полигона. Строго однозначное совпадение с полигоном codificator; при отсутствии/неоднозначности сохраняем прежний вес. Маршрут ограничен 5000 м, подходит только к узлу графа; расстояние от дома до узла старым алгоритмом не учтено. В общем режиме входы в зелёную зону приближены к графу, а Лебяжье — по сохранённому кадастровому слою. Доля доступного веса рассчитывается только для домов, которым назначен маршрут; это не охват всей Казани. Сведения об исходном историческом расчёте: [REPORT.md](REPORT.md).
 
-- `<mode>-entrances.csv`: entry points on the forest/park edge and their weights.
-- `<mode>-house-assignments.csv`: residential building to nearest entry assignment within 5 km.
-- `<mode>-areas.geojson`: forest/park polygons with aggregated weights.
-- `<mode>-entry-trees.geojson`: pedestrian path tree lines from entries to assigned houses.
-- `<mode>.png`: visualization with weighted green forest edges and blue route trees.
-
-The log file is written to `logs/tizkererlekurman-<timestamp>.log` and the same stage/progress messages are printed to the console.
-
-## Notes
-
-The Lebyazhye mode must use OOPT boundaries, not generic OSM forest/park/wood polygons. Provide the official or curated OOPT boundary as GeoJSON when available:
-
-```powershell
-D:\Java\jdk-11.0.15\bin\java.exe -Xmx6g -jar target\tizkererlekurman-1.0.0-SNAPSHOT.jar --lebyazhye-geojson path\to\oopt-lebyazhye.geojson
-```
-
-If no GeoJSON is provided, the pipeline only accepts protected-area/nature-reserve objects from `data/imported/lebyazhye-overpass-boundaries.json`. It intentionally does not fall back to ordinary OSM green areas, because that produced misleading routes into non-OOPT polygons.
-
-Current default: when `data/imported/lebyazhye-oopt-user-parcels.geojson` exists, `lebyazhye` uses that strict cadastral layer first. It is generated from `data/imported/lebyazhye-parcels-user-list.txt`:
-
-```powershell
-D:\Java\jdk-11.0.15\bin\java.exe -Xmx4g -jar target\tizkererlekurman-1.0.0-SNAPSHOT.jar --extract-lebyazhye-parcels true
-```
+См. также [первоначальную методику](docs/habr-article-publish-ru.md).

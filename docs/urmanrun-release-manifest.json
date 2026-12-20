@@ -1,0 +1,61 @@
+{
+  "codificatorBlob": "55660c485c17e383ddec509666791e5b4be12b20",
+  "routeCommit": "d540b0eeaecf3b7b6b06b16ef818f7a0e2964b83",
+  "codificatorRecords": 5464,
+  "positive": 5140,
+  "uniqueAssignedHouses": 127922,
+  "matched": 4262,
+  "ambiguous": 8,
+  "conflicting": 45,
+  "gridM": 250,
+  "lonStep": 0.003995453389956582,
+  "latStep": 0.0022457779374775422,
+  "bins": [
+    250,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "modes": {
+    "all": {
+      "houses": 127920,
+      "oldWeight": 676351,
+      "weight": 696963,
+      "matched": 4262,
+      "meanM": 458,
+      "oldMeanM": 458,
+      "bins": [
+        256402,
+        468653,
+        633477,
+        687185,
+        695112,
+        696963
+      ],
+      "cells": 6962,
+      "entries": 10114,
+      "areaChunks": 6
+    },
+    "lebyazhye": {
+      "houses": 26170,
+      "oldWeight": 187081,
+      "weight": 191492,
+      "matched": 1480,
+      "meanM": 3037,
+      "oldMeanM": 3042,
+      "bins": [
+        4700,
+        9941,
+        16034,
+        42249,
+        78345,
+        191492
+      ],
+      "cells": 1540,
+      "entries": 164,
+      "areaChunks": 1
+    }
+  }
+}

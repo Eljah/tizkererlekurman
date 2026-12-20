@@ -1,0 +1,39 @@
+name: UrmanRun verify and export
+on:
+  push:
+    branches: [master]
+    paths: [ 'src/**', 'pom.xml', 'site/**', '.github/workflows/urmanrun-verify.yml' ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - run: mvn -B -ntp package
+      - run: node --check site/map.js
+      - name: Re-export historic routes and verify weight conservation
+        run: |
+          java -Xmx2g -jar target/tizkererlekurman-1.0.0-SNAPSHOT.jar --urmanrun-export data/output data/imported/kazan-parking-etl-http/codificator-geo.json site d540b0eeaecf3b7b6b06b16ef818f7a0e2964b83
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path('site/data/manifest.json').read_text())
+          expected=json.loads(Path('docs/urmanrun-release-manifest.json').read_text())
+          assert manifest['codificatorBlob']==expected['codificatorBlob']
+          for mode, m in manifest['modes'].items():
+              d=json.loads(Path('site/data/'+mode+'.json').read_text())
+              assert sum(c[3] for c in d['cells'])==m['weight']==sum(e[2] for e in d['entries'])
+              assert m['weight']==expected['modes'][mode]['weight'], (mode,m,expected['modes'][mode])
+              assert m['matched']==expected['modes'][mode]['matched']
+              assert sum(c[2] for c in d['cells'])==m['houses']
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UrmanRun-static
+          path: site/
