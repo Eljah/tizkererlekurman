@@ -39,6 +39,13 @@ for z in range(20):
             for k in range(10):
                 if a[k+2]>0:
                     assert 20300+i*30+mi*10+k in opts,('missing selected entry',z,mode,i,k)
+    for mi,mode in enumerate(['now','old','none']):
+        fs=m['calculation']['scenarios'][mode].get('forestFlow')
+        if fs:
+            for k in range(10):
+                if fs['visibleMask'] & (1<<k): assert 40500+mi*10+k in opts, ('missing aggregate forest flow',z,mode,k)
+                for i,mask in enumerate(fs['entryMasks']):
+                    if mask & (1<<k): assert 40600+i*30+mi*10+k in opts, ('missing selected forest flow',z,mode,i,k)
     print('validated z',z,len(m['coverage'][str(z)]),'packs',len(opts),'options',flush=True)
 assert (count,refs,frames,total)==(m['packCount'],m['optionRefs'],m['pngCount'],m['packBytes'])
 print('Validated',count,'packs',frames,'PNGs',refs,'references',total,'bytes')
