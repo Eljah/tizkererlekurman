@@ -1,4 +1,4 @@
-name: UrmanRun static tiles and dedicated Pages
+name: UrmanRun static tiles — private calculation archive
 on:
   workflow_dispatch:
     inputs:
@@ -15,10 +15,8 @@ on:
     paths: ['tiles/REQUEST']
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
-  group: urmanrun-private-pages
+  group: urmanrun-private-archive
   cancel-in-progress: false
 jobs:
   generate:
@@ -57,8 +55,9 @@ jobs:
       - name: Generate all XYZ zooms and scenarios in this repository
         run: |
           mkdir -p build/site/tiles
-          if [ "${{ inputs.reuse_archive }}" = true ] || grep -q '^reuse_archive=true$' tiles/REQUEST 2>/dev/null; then
+          if [ "${{ inputs.reuse_archive }}" = true ] || { [ "$GITHUB_EVENT_NAME" = push ] && grep -q '^reuse_archive=true; then
             git clone --depth=1 --single-branch --branch urmanrun-tiles-data https://github.com/Eljah/yomgaq.git "$RUNNER_TEMP/urmanrun-raster"
+            python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["calculation"] == json.load(open(sys.argv[2])), "Archive source does not match requested input"' "$RUNNER_TEMP/urmanrun-raster/tiles/metadata.json" source/UrmanRun/fresh/manifest.json
             cp -a "$RUNNER_TEMP/urmanrun-raster/tiles/." build/site/tiles/
           else
             java -Xmx5g -Djava.awt.headless=true -jar tiles/target/urmanrun-tiles.jar source/UrmanRun/fresh build/site/tiles
@@ -87,26 +86,42 @@ jobs:
           rm -rf tiles/target
           cp -a "$RUNNER_TEMP/urmanrun-site/." .
           git add index.html fresh.css tiles.js vendor tiles .nojekyll
-          git commit -m "UrmanRun: validated all static PNG tiles z0-19"
+          git diff --cached --quiet || git commit -m "UrmanRun: validated all static PNG tiles z0-19"
           git push origin HEAD:tile-data
-      - name: Check dedicated Pages capacity
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          n=sum(p.stat().st_size for p in Path('build/site').rglob('*') if p.is_file())
-          print('Dedicated site bytes',n)
-          assert n<=1073741824, 'Complete tile set exceeds dedicated Pages 1 GiB'
-          PY
-      - uses: actions/upload-pages-artifact@v3
+      - name: Public map publication is handled by YOMGAQ
+        run: echo 'https://eljah.github.io/yomgaq/UrmanRun/' >> "$GITHUB_STEP_SUMMARY"
+ tiles/REQUEST 2>/dev/null; }; then
+            git clone --depth=1 --single-branch --branch urmanrun-tiles-data https://github.com/Eljah/yomgaq.git "$RUNNER_TEMP/urmanrun-raster"
+            python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["calculation"] == json.load(open(sys.argv[2])), "Archive source does not match requested input"' "$RUNNER_TEMP/urmanrun-raster/tiles/metadata.json" source/UrmanRun/fresh/manifest.json
+            cp -a "$RUNNER_TEMP/urmanrun-raster/tiles/." build/site/tiles/
+          else
+            java -Xmx5g -Djava.awt.headless=true -jar tiles/target/urmanrun-tiles.jar source/UrmanRun/fresh build/site/tiles
+          fi
+          python3 tiles/validate.py build/site/tiles
+          cp -a tiles/site/. build/site/
+          cp -a source/UrmanRun/vendor build/site/
+          touch build/site/.nojekyll
+      - uses: actions/upload-artifact@v4
         with:
-          path: build/site
-  deploy:
-    needs: generate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - uses: actions/deploy-pages@v4
-        id: deployment
+          name: urmanrun-static-xyz-tiles
+          path: build/site/
+          compression-level: 0
+      - name: Store validated images in Git on the tile-data branch
+        run: |
+          cp -a build/site "$RUNNER_TEMP/urmanrun-site"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          if git fetch origin tile-data; then
+            git switch --detach FETCH_HEAD
+            git switch -c tile-data
+            git rm -r .
+          else
+            git switch --orphan tile-data
+          fi
+          rm -rf tiles/target
+          cp -a "$RUNNER_TEMP/urmanrun-site/." .
+          git add index.html fresh.css tiles.js vendor tiles .nojekyll
+          git diff --cached --quiet || git commit -m "UrmanRun: validated all static PNG tiles z0-19"
+          git push origin HEAD:tile-data
+      - name: Public map publication is handled by YOMGAQ
+        run: echo 'https://eljah.github.io/yomgaq/UrmanRun/' >> "$GITHUB_STEP_SUMMARY"

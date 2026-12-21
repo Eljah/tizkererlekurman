@@ -1,0 +1,3 @@
+# UrmanRun publication
+
+This private repository builds and validates the Java/Maven raster generator and retains the complete static XYZ image archive in branch `tile-data`. It intentionally does not deploy private GitHub Pages. The existing public site is https://eljah.github.io/yomgaq/UrmanRun/ . YOMGAQ publishes the matching raster archive on its `urmanrun-tiles-data` branch and the lightweight Pages frontend pins an immutable commit. No tokens or private repo visibility changes are required. For a new calculation use workflow_dispatch with the immutable YOMGAQ input revision and reuse_archive=false. Reuse on dispatch is explicitly selected; push requests can use reuse_archive=true.
