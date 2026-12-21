@@ -3,3 +3,7 @@
 
 
 .release{display:grid;gap:4px;background:#f2f6f3;border:1px solid #dce7df;border-radius:6px;padding:10px;margin:0 0 12px;font-size:12px}.release a,.methods-links a{color:#15604c}.methods-links a{display:block;padding:7px 0;border-bottom:1px solid #dce7df}.release #calculation-version{font-variant-numeric:tabular-nums}
+
+/* Selected root only: preserve the emitted geometry and amplify the visible narrow strokes. */
+.leaflet-urman-flow-pane.chosen-flow .leaflet-tile{filter:drop-shadow(0 0 1px #9c321e) drop-shadow(0 0 1px #9c321e)}
+#profile-info{margin:-6px 0 10px}.release #calculation-version{overflow-wrap:anywhere}

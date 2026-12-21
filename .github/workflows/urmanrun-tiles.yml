@@ -6,6 +6,11 @@ on:
         description: YOMGAQ published input commit SHA containing fresh scenario JSON
         type: string
         default: a074b79de1bdd5e4d3d1930a4c326f8ba94ee035
+      profile:
+        description: Pedestrian graph profile
+        type: choice
+        options: [full, surface]
+        default: full
       reuse_archive:
         description: Reuse the validated public YOMGAQ raster archive instead of rendering again
         type: boolean
@@ -22,6 +27,15 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(github.event_name == 'push' && '["full","surface"]' || (inputs.profile == 'surface' && '["surface"]' || '["full"]')) }}
+    env:
+      PROFILE: ${{ matrix.profile }}
+      PUBLIC_BRANCH: ${{ matrix.profile == 'surface' && 'urmanrun-surface-tiles-data' || 'urmanrun-tiles-data' }}
+      PRIVATE_BRANCH: ${{ matrix.profile == 'surface' && 'tile-data-surface' || 'tile-data' }}
+      SUFFIX: ${{ matrix.profile == 'surface' && '-surface' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -40,10 +54,10 @@ jobs:
             EXPECTED="${BASH_REMATCH[1]}"
             # Wait for the exact calculated revision to be rasterized and archived publicly.
             for attempt in $(seq 1 120); do
-              CANDIDATE=$(git ls-remote https://github.com/Eljah/yomgaq.git refs/heads/urmanrun-tiles-data | cut -f1)
+              CANDIDATE=$(git ls-remote https://github.com/Eljah/yomgaq.git "refs/heads/$PUBLIC_BRANCH" | cut -f1)
               if [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]; then
                 if curl -fsSL --max-time 20 "https://raw.githubusercontent.com/Eljah/yomgaq/$CANDIDATE/UrmanRun/fresh/manifest.json" -o "$RUNNER_TEMP/urmanrun-manifest.json" &&
-                   python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["yomgaqCommit"] == sys.argv[2]' "$RUNNER_TEMP/urmanrun-manifest.json" "$EXPECTED"; then
+                   python3 -c 'import json,sys,os; m=json.load(open(sys.argv[1])); assert m["yomgaqCommit"] == sys.argv[2] and m.get("crossingProfile","full")==os.environ["PROFILE"]' "$RUNNER_TEMP/urmanrun-manifest.json" "$EXPECTED"; then
                   REF="$CANDIDATE"
                   break
                 fi
@@ -85,7 +99,7 @@ jobs:
           touch build/site/.nojekyll
       - uses: actions/upload-artifact@v4
         with:
-          name: urmanrun-static-xyz-tiles
+          name: urmanrun-static-xyz-tiles${{ env.SUFFIX }}
           path: build/site/
           compression-level: 0
       - name: Store validated images in Git on the tile-data branch
@@ -93,17 +107,17 @@ jobs:
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           DEST="$RUNNER_TEMP/urmanrun-publish"
-          if git fetch origin tile-data; then
+          if git fetch --depth=1 origin "$PRIVATE_BRANCH"; then
             git worktree add --detach "$DEST" FETCH_HEAD
             git -C "$DEST" rm -r .
           else
             git worktree add --detach "$DEST" HEAD
-            git -C "$DEST" switch --orphan tile-data
+            git -C "$DEST" switch --orphan "$PRIVATE_BRANCH"
           fi
           cp -a build/site/. "$DEST/"
-          git -C "$DEST" add index.html fresh.css tiles.js vendor tiles .nojekyll
+          git -C "$DEST" add .
           git -C "$DEST" diff --cached --quiet || git -C "$DEST" commit -m "UrmanRun: validated all static PNG tiles z0-19"
-          git -C "$DEST" push origin HEAD:tile-data
+          git -C "$DEST" push origin HEAD:"$PRIVATE_BRANCH"
       - name: Public map publication is handled by YOMGAQ
         run: |
           echo 'https://eljah.github.io/yomgaq/UrmanRun/' >> "$GITHUB_STEP_SUMMARY"
