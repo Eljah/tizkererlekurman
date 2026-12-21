@@ -1,4 +1,2 @@
-render=true
-input=wait:4e2b770197170b37d39e97c3422fa85ff7c90ac6
+input=wait:0516335fac2c793703806f5d8c5c2a4d70d73906
 reuse_archive=true
-revision=v13-archive-copy-without-maven

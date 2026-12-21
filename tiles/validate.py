@@ -20,7 +20,7 @@ for z in range(20):
                 assert l>=32
                 head=f.read(24)
                 assert head[:8]==b'\x89PNG\r\n\x1a\n'
-                w,h=struct.unpack('>II',head[16:24]); assert w==h and w in [64,256]
+                w,h=struct.unpack('>II',head[16:24]); assert w==h==256
                 if i in forest_frames: assert w==256, ('low-resolution forest',z,k,i,w)
                 f.seek(l-24,1)
             assert f.tell()==p.stat().st_size
@@ -28,12 +28,7 @@ for z in range(20):
     assert set(range(30)).issubset(opts),('missing tree options',z)
     assert set(range(20000,20030)).issubset(opts),('missing forest options',z)
     assert set(range(20100,20130)).issubset(opts),('missing entry options',z)
-    for mi,mode in enumerate(['old','none'],1):
-        base_cells={(a[0],a[1]):a[2:12] for a in m['modes']['now']['cells']}
-        test_cells={(a[0],a[1]):a[2:12] for a in m['modes'][mode]['cells']}
-        for k in range(10):
-            if any(abs(base_cells.get(c,[0]*10)[k]-test_cells.get(c,[0]*10)[k])>=.01 for c in base_cells.keys()|test_cells.keys()):
-                assert 20200+mi*10+k in opts,('missing delta option',z,mode,k)
+    assert not any(20200<=o<20300 for o in opts),('obsolete delta option',z)
     for mi,mode in enumerate(['now','old','none']):
         for i,a in enumerate(m['modes'][mode]['entries']):
             for k in range(10):
@@ -49,3 +44,4 @@ for z in range(20):
     print('validated z',z,len(m['coverage'][str(z)]),'packs',len(opts),'options',flush=True)
 assert (count,refs,frames,total)==(m['packCount'],m['optionRefs'],m['pngCount'],m['packBytes'])
 print('Validated',count,'packs',frames,'PNGs',refs,'references',total,'bytes')
+
