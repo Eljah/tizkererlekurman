@@ -10,15 +10,18 @@ for z in range(20):
         p=base/('z'+str(z))/(k+'.bin')
         with p.open('rb') as f:
             magic,nr,nf=struct.unpack('>III',f.read(12)); assert magic==0x55525431 and nr and nf
+            forest_frames=set()
             for t,o,i in struct.iter_unpack('>III',f.read(12*nr)):
                 assert t<16 and i<nf and o<65536
                 opts.add(o)
+                if 20000<=o<20030: forest_frames.add(i)
             for i in range(nf):
                 l=struct.unpack('>I',f.read(4))[0]
                 assert l>=32
                 head=f.read(24)
                 assert head[:8]==b'\x89PNG\r\n\x1a\n'
                 w,h=struct.unpack('>II',head[16:24]); assert w==h and w in [64,256]
+                if i in forest_frames: assert w==256, ('low-resolution forest',z,k,i,w)
                 f.seek(l-24,1)
             assert f.tell()==p.stat().st_size
         count+=1;refs+=nr;frames+=nf;total+=p.stat().st_size

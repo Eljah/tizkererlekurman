@@ -22,7 +22,8 @@ public final class UrmanRunTiles {
   static final int[][] PALETTES=palettes();
   static int[][] palettes(){
     int[] path=new int[16];for(int i=1;i<16;i++)path[i]=((int)Math.round(199*i/15.)<<24)|0x1766b0;
-    int[] heat=new int[34];for(int i=1;i<=32;i++){double t=(i-1)/31.;heat[i]=0xc7000000|((int)Math.round(220-198*t)<<16)|((int)Math.round(244-115*t)<<8)|(int)Math.round(205-155*t);}heat[33]=0xff207a45;
+    // 80 colour levels and three coverage levels; last four entries are the antialiased outline.
+    int[] heat=new int[245];for(int a=0;a<3;a++)for(int i=0;i<80;i++){double t=i/79.;heat[1+a*80+i]=((a+1)*66+1)<<24|((int)Math.round(220-198*t)<<16)|((int)Math.round(244-115*t)<<8)|(int)Math.round(205-155*t);}for(int i=0;i<4;i++)heat[241+i]=((i+1)*64-1)<<24|0x207a45;
     int[] mark={0,0xff12613d,0xf2d8f0aa,0xffe9840b};
     int[] diff=new int[33];for(int i=1;i<=16;i++){diff[i]=((int)Math.round(204*i/16.)<<24)|0x2172cc;diff[16+i]=((int)Math.round(204*i/16.)<<24)|0xb22638;}
     return new int[][]{path,heat,mark,diff};
@@ -82,7 +83,7 @@ public final class UrmanRunTiles {
       for(Cell c:s[m].cells){Cell a=cells.computeIfAbsent(key(c.x,c.y),k->new Cell(c.x,c.y,new double[10]));for(int k=0;k<10;k++)a.w[k]+=c.w[k];}
       for(Cell c:cells.values()){if(Arrays.stream(c.w).allMatch(v->Math.abs(v)<.01))continue;double a=49.1+c.x*dx,b=55.8+c.y*dy;box(x(a),y(b),x(a+dx),y(b+dy),z,0,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).cell(mode,c));}
     }
-    Rectangle2D b=forest.getBounds2D();int n=1<<z;box(b.getMinX(),b.getMinY(),b.getMaxX(),b.getMaxY(),z,1,(tx,ty)->{if(forest.intersects((tx-.004)/n,(ty-.004)/n,1.008/n,1.008/n))t.computeIfAbsent(key(tx,ty),k->new Tile()).forest=true;});
+    Rectangle2D b=forest.getBounds2D();int n=1<<z;box(b.getMinX(),b.getMinY(),b.getMaxX(),b.getMaxY(),z,2,(tx,ty)->{if(forest.intersects((tx-.008)/n,(ty-.008)/n,1.016/n,1.016/n))t.computeIfAbsent(key(tx,ty),k->new Tile()).forest=true;});
     return t;
   }
   // PNGs use indexed colours and transparency. Encoding is deterministic and independent of a display.
@@ -137,19 +138,46 @@ public final class UrmanRunTiles {
       g.dispose();p.ref(at,DELTA+mode*10+k,p.frame(pixels(im),HEAT,DELTA_PALETTE));}
   }
   static class HeatGrid {
-    final double step=8./(1<<22);final double x0,y0;final int w,h;final byte[][] grid; // about 40m in Kazan
-    HeatGrid(Path2D forest,Scenario[] scenarios){
-      Rectangle2D r=forest.getBounds2D();x0=r.getMinX()-step;y0=r.getMinY()-step;w=(int)Math.ceil(r.getWidth()/step)+3;h=(int)Math.ceil(r.getHeight()/step)+3;grid=new byte[30][w*h];
+    final double step=8./(1<<22);final double x0,y0;final int w,h;final float[][] grid;
+    final byte[][] solid=new byte[80][];
+    HeatGrid(Path2D forest,Scenario[] scenarios)throws IOException{
+      Rectangle2D r=forest.getBounds2D();x0=r.getMinX()-step;y0=r.getMinY()-step;w=(int)Math.ceil(r.getWidth()/step)+3;h=(int)Math.ceil(r.getHeight()/step)+3;grid=new float[30][w*h];
+      for(int i=0;i<80;i++){byte[] p=new byte[SIZE*SIZE];Arrays.fill(p,(byte)(161+i));solid[i]=png(p,SIZE,HEAT_PALETTE);}
       for(int m=0;m<3;m++){Scenario s=scenarios[m];double[] elon=s.entries.stream().mapToDouble(e->lon(e.x)).toArray(),elat=s.entries.stream().mapToDouble(e->lat(e.y)).toArray();for(int j=0;j<h;j++)for(int i=0;i<w;i++){
         double lo=lon(x0+i*step),la=lat(y0+j*step);double[] sum=new double[10];for(int q=0;q<s.entries.size();q++){Entry e=s.entries.get(q);double a=(lo-elon[q])*62500,b=(la-elat[q])*111320,dd=a*a+b*b;if(dd>490000*25)continue;double f=Math.exp(-dd/980000.);for(int k=0;k<10;k++)sum[k]+=e.w[k]*f;}
-        for(int k=0;k<10;k++){double t=Math.min(1,Math.log1p(sum[k])/Math.log1p(s.maximum[k]*2));grid[m*10+k][j*w+i]=(byte)(1+Math.round(31*t));}
+        for(int k=0;k<10;k++)grid[m*10+k][j*w+i]=(float)Math.min(1,Math.log1p(sum[k])/Math.log1p(s.maximum[k]*2));
       }}
     }
-    int at(double x,double y){int i=Math.max(0,Math.min(w-1,(int)Math.round((x-x0)/step))),j=Math.max(0,Math.min(h-1,(int)Math.round((y-y0)/step)));return j*w+i;}
+    static int bin(float t){return Math.min(79,Math.max(0,Math.round(79*t)));}
+    static float mix(float a,float b,float t){return a+(b-a)*t;}
+    int cell(double t,int count){return Math.max(0,Math.min(count-2,(int)Math.floor(t)));}
+    float frac(double t,int i){return (float)Math.max(0,Math.min(1,t-i));}
+    float sample(float[] field,double gx,double gy){int i=cell(gx,w),j=cell(gy,h);float a=frac(gx,i),b=frac(gy,j);int q=j*w+i;return mix(mix(field[q],field[q+1],a),mix(field[q+w],field[q+w+1],a),b);}
+    int uniform(float[] field,double xa,double xb,double ya,double yb){
+      // extrema of a piecewise bilinear surface lie at its clipped cell corners.
+      if(xb-xa>16||yb-ya>16)return -1;
+      int c=bin(sample(field,xa,ya));
+      for(double yy=ya;;yy=Math.min(yb,Math.floor(yy)+1)){for(double xx=xa;;xx=Math.min(xb,Math.floor(xx)+1)){if(bin(sample(field,xx,yy))!=c)return -1;if(xx>=xb)break;}if(yy>=yb)break;}return c;
+    }
     void draw(Pack p,int at,int tx,int ty,int n,Path2D forest)throws IOException{
-      BufferedImage im=gray(HEAT);Graphics2D g=pen(im,false);AffineTransform tr=new AffineTransform(HEAT*n,0,0,HEAT*n,-tx*HEAT,-ty*HEAT);Shape shape=tr.createTransformedShape(forest);g.setColor(Color.WHITE);g.fill(shape);g.setColor(Color.GRAY);g.setStroke(new BasicStroke(.5f));g.draw(shape);g.dispose();byte[] mask=pixels(im);
-      int[] indices=new int[HEAT*HEAT];boolean any=false;for(int j=0;j<HEAT;j++)for(int i=0;i<HEAT;i++){int q=j*HEAT+i;if(mask[q]!=0){any=true;indices[q]=at((tx+(i+.5)/HEAT)/n,(ty+(j+.5)/HEAT)/n);}}
-      if(!any){if(n>1024)return;Rectangle2D b=forest.getBounds2D();int i=Math.max(0,Math.min(HEAT-1,(int)((b.getCenterX()*n-tx)*HEAT))),q=Math.max(0,Math.min(HEAT-1,(int)((b.getCenterY()*n-ty)*HEAT)));mask[q*HEAT+i]=(byte)255;indices[q*HEAT+i]=at((tx+(i+.5)/HEAT)/n,(ty+(q+.5)/HEAT)/n);}Map<Bytes,Integer> seen=new HashMap<>();for(int k=0;k<30;k++){byte[] raw=new byte[mask.length];for(int i=0;i<raw.length;i++)if(mask[i]!=0)raw[i]=(mask[i]&255)<200?33:grid[k][indices[i]];Bytes a=new Bytes(raw);Integer f=seen.get(a);if(f==null){f=p.frame(raw,HEAT,HEAT_PALETTE);seen.put(a,f);}p.ref(at,FOREST+k,f);}
+      double pad=2.0/SIZE/n;boolean full=forest.contains(tx/(double)n-pad,ty/(double)n-pad,1.0/n+2*pad,1.0/n+2*pad);
+      byte[] mask=null,line=null;boolean any=full;
+      if(!full){
+        BufferedImage im=gray(SIZE),outline=gray(SIZE);AffineTransform tr=new AffineTransform(SIZE*n,0,0,SIZE*n,-(double)tx*SIZE,-(double)ty*SIZE);Shape shape=tr.createTransformedShape(forest);
+        Graphics2D g=pen(im,true);g.setColor(Color.WHITE);g.fill(shape);g.dispose();g=pen(outline,true);g.setColor(Color.WHITE);g.setStroke(new BasicStroke(1.35f,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));g.draw(shape);g.dispose();mask=pixels(im);line=pixels(outline);
+        for(int q=0;q<mask.length;q++)if(mask[q]!=0||line[q]!=0){any=true;break;}
+        if(!any&&n<=1024){Rectangle2D b=forest.getBounds2D();int i=(int)((b.getCenterX()*n-tx)*SIZE),j=(int)((b.getCenterY()*n-ty)*SIZE);if(i>=0&&i<SIZE&&j>=0&&j<SIZE){mask[j*SIZE+i]=(byte)255;any=true;}}
+      }
+      if(!any)return;
+      int[] ix=new int[SIZE],iy=new int[SIZE];float[] fx=new float[SIZE],fy=new float[SIZE];double xa=((tx+.5/SIZE)/n-x0)/step,xb=((tx+1-.5/SIZE)/n-x0)/step,ya=((ty+.5/SIZE)/n-y0)/step,yb=((ty+1-.5/SIZE)/n-y0)/step;
+      for(int i=0;i<SIZE;i++){double gx=xa+(xb-xa)*i/(SIZE-1),gy=ya+(yb-ya)*i/(SIZE-1);ix[i]=cell(gx,w);iy[i]=cell(gy,h)*w;fx[i]=frac(gx,ix[i]);fy[i]=frac(gy,iy[i]/w);}
+      Map<Bytes,Integer> seen=new HashMap<>();for(int k=0;k<30;k++){
+        float[] field=grid[k];int c=full?uniform(field,xa,xb,ya,yb):-1;if(c>=0){p.ref(at,FOREST+k,p.framePng(solid[c]));continue;}
+        byte[] raw=new byte[SIZE*SIZE];for(int j=0;j<SIZE;j++){int off=j*SIZE,row=iy[j];float v=fy[j];for(int i=0;i<SIZE;i++){int q=off+i;if(!full){int l=line[q]&255;if(l>=32){raw[q]=(byte)(241+Math.min(3,(l-1)/64));continue;}if(mask[q]==0)continue;}
+          int z=row+ix[i];int bin=bin(mix(mix(field[z],field[z+1],fx[i]),mix(field[z+w],field[z+w+1],fx[i]),v));int alpha=full?2:Math.min(2,((mask[q]&255)-1)/85);raw[q]=(byte)(1+alpha*80+bin);
+        }}
+        Bytes a=new Bytes(raw);Integer f=seen.get(a);if(f==null){f=p.frame(raw,SIZE,HEAT_PALETTE);seen.put(a,f);}p.ref(at,FOREST+k,f);
+      }
     }
   }
   record PackResult(String name,long bytes,int frames,int refs){}
@@ -168,7 +196,7 @@ public final class UrmanRunTiles {
     Files.createDirectories(dest);Scenario[] s=new Scenario[3];for(int i=0;i<3;i++)s[i]=load(src.resolve(MODES[i]+".json"));
     if(Arrays.stream(s).anyMatch(a->a.entries.size()>665))throw new IOException("Root option range overlaps forest");
     Path2D forest=forest(src.resolve("forest.geojson"));JsonNode manifest=JSON.readTree(src.resolve("manifest.json").toFile());double dx=manifest.path("lonStep").asDouble(),dy=manifest.path("latStep").asDouble();HeatGrid heat=new HeatGrid(forest,s);
-    ObjectNode out=metadata(src,manifest);out.put("format","URT1");out.put("block",BLOCK);out.put("minZoom",min);out.put("maxZoom",max);out.put("release",manifest.path("yomgaqCommit").asText()+"-raster-v1");Rectangle2D b=forest.getBounds2D();out.putArray("forestBounds").add(lon(b.getMinX())).add(lat(b.getMaxY())).add(lon(b.getMaxX())).add(lat(b.getMinY()));
+    ObjectNode out=metadata(src,manifest);out.put("format","URT1");out.put("block",BLOCK);out.put("minZoom",min);out.put("maxZoom",max);out.put("release",manifest.path("yomgaqCommit").asText()+"-raster-v2-forest256");Rectangle2D b=forest.getBounds2D();out.putArray("forestBounds").add(lon(b.getMinX())).add(lat(b.getMaxY())).add(lon(b.getMaxX())).add(lat(b.getMinY()));
     ObjectNode coverage=out.putObject("coverage");long total=0,frames=0,refs=0,packCount=0;
     for(int z=min;z<=max;z++){long start=System.nanoTime();int n=1<<z;Map<Long,Tile> tiles=index(s,forest,z,dx,dy);TreeMap<Long,List<Long>> blocks=new TreeMap<>();
       for(long k:tiles.keySet())blocks.computeIfAbsent(key(kx(k)/BLOCK,ky(k)/BLOCK),a->new ArrayList<>()).add(k);
@@ -180,14 +208,48 @@ public final class UrmanRunTiles {
     }
     out.put("packCount",packCount);out.put("pngCount",frames);out.put("optionRefs",refs);out.put("packBytes",total);JSON.writeValue(dest.resolve("metadata.json").toFile(),out);System.out.printf("TOTAL %d bytes %d PNGs %d references%n",total,frames,refs);
   }
+  static Pack readWithoutForest(Path path)throws IOException{
+    Pack p=new Pack();if(!Files.exists(path))return p;
+    try(DataInputStream in=new DataInputStream(new BufferedInputStream(Files.newInputStream(path)))){
+      if(in.readInt()!=0x55525431)throw new IOException("Bad pack "+path);int nr=in.readInt(),nf=in.readInt();int[][] refs=new int[nr][3];boolean[] wanted=new boolean[nf];
+      for(int[] r:refs){r[0]=in.readInt();r[1]=in.readInt();r[2]=in.readInt();if(r[1]<FOREST||r[1]>=FOREST+30)wanted[r[2]]=true;}
+      int[] mapping=new int[nf];for(int i=0;i<nf;i++){int len=in.readInt();if(wanted[i])mapping[i]=p.framePng(in.readNBytes(len));else in.skipNBytes(len);}
+      for(int[] r:refs)if(r[1]<FOREST||r[1]>=FOREST+30)p.ref(r[0],r[1],mapping[r[2]]);
+    }return p;
+  }
+  static void replaceForest(Path src,Path old,Path dest)throws Exception{
+    if(old.toAbsolutePath().normalize().equals(dest.toAbsolutePath().normalize()))throw new IOException("Use a new output directory");
+    ObjectNode out=(ObjectNode)JSON.readTree(old.resolve("metadata.json").toFile());JsonNode manifest=JSON.readTree(src.resolve("manifest.json").toFile());
+    if(!out.path("calculation").equals(manifest)||out.path("minZoom").asInt()!=0||out.path("maxZoom").asInt()!=19)throw new IOException("Base calculation/zoom mismatch");
+    Scenario[] s=new Scenario[3];for(int i=0;i<3;i++)s[i]=load(src.resolve(MODES[i]+".json"));Path2D forest=forest(src.resolve("forest.geojson"));HeatGrid heat=new HeatGrid(forest,s);Rectangle2D b=forest.getBounds2D();
+    JsonNode prior=out.get("coverage");ObjectNode coverage=out.putObject("coverage");long total=0,frames=0,refs=0,packCount=0;
+    for(int z=0;z<=MAX_Z;z++){long start=System.nanoTime();final int level=z,n=1<<z;TreeMap<Long,List<Long>> blocks=new TreeMap<>();
+      for(JsonNode name:prior.path(Integer.toString(z))){String[] a=name.asText().split("-");blocks.put(key(Integer.parseInt(a[0]),Integer.parseInt(a[1])),new ArrayList<>());}
+      box(b.getMinX(),b.getMinY(),b.getMaxX(),b.getMaxY(),z,2,(tx,ty)->{if(forest.intersects((tx-.008)/n,(ty-.008)/n,1.016/n,1.016/n))blocks.computeIfAbsent(key(tx/BLOCK,ty/BLOCK),ignored->new ArrayList<>()).add(key(tx,ty));});
+      ArrayNode active=coverage.putArray(Integer.toString(z));ExecutorService pool=Executors.newFixedThreadPool(Math.min(4,Runtime.getRuntime().availableProcessors()));long zb=0,zf=0,zr=0;
+      try{List<Future<PackResult>> jobs=new ArrayList<>();for(var block:blocks.entrySet())jobs.add(pool.submit(()->{String name=kx(block.getKey())+"-"+ky(block.getKey());Path rel=Path.of("z"+level,name+".bin");Pack p=readWithoutForest(old.resolve(rel));for(long k:block.getValue()){int tx=kx(k),ty=ky(k);heat.draw(p,(ty%BLOCK)*BLOCK+tx%BLOCK,tx,ty,n,forest);}return new PackResult(name,p.write(dest.resolve(rel)),p.frames.size(),p.refs.size());}));
+        for(var job:jobs){PackResult r=job.get();if(r.bytes>0){active.add(r.name);zb+=r.bytes;zf+=r.frames;zr+=r.refs;packCount++;}}
+      }finally{pool.shutdownNow();}
+      total+=zb;frames+=zf;refs+=zr;System.out.printf(Locale.ROOT,"Forest repair z%d: %d packs, %.2f MiB, %.1f s%n",z,active.size(),zb/1048576.,(System.nanoTime()-start)/1e9);
+    }
+    out.put("release",manifest.path("yomgaqCommit").asText()+"-raster-v2-forest256");out.put("packCount",packCount);out.put("pngCount",frames);out.put("optionRefs",refs);out.put("packBytes",total);Files.createDirectories(dest);JSON.writeValue(dest.resolve("metadata.json").toFile(),out);
+  }
   static void selfTest()throws Exception{
     byte[] b=new byte[256*256];b[0]=15;b[65535]=8;byte[] png=png(b,256,PATH_PALETTE);BufferedImage im=javax.imageio.ImageIO.read(new ByteArrayInputStream(png));if(im.getRGB(0,0)!=PALETTES[0][15]||im.getRGB(255,255)!=PALETTES[0][8]||im.getRGB(1,0)!=0)throw new AssertionError("PNG transparency");
     Pack p=new Pack();int i=p.frame(b,256,0),j=p.frame(b,256,0);if(i!=j||p.frames.size()!=1)throw new AssertionError("PNG dedup");
     if(Math.abs(lat(y(55.8))-55.8)>1e-8||Math.abs(lon(x(49.1))-49.1)>1e-8)throw new AssertionError("projection");
-    System.out.println("UrmanRun PNG/projection/dedup tests passed");
+    int n=1<<14,tx=10419,ty=5123;double left=tx/(double)n,top=ty/(double)n;
+    Path2D f=new Path2D.Double();f.moveTo(left+0.1/n,top+0.2/n);f.lineTo(left+0.9/n,top+0.35/n);f.lineTo(left+0.3/n,top+0.9/n);f.closePath();
+    double[] weights=new double[10];Arrays.fill(weights,100);Scenario sample=new Scenario(List.of(),List.of(new Entry(left+.3/n,top+.4/n,weights)),List.of(),weights);
+    HeatGrid heat=new HeatGrid(f,new Scenario[]{sample,sample,sample});Pack hp=new Pack();heat.draw(hp,0,tx,ty,n,f);if(hp.refs.size()!=30)throw new AssertionError("Forest alternatives");
+    BufferedImage hi=javax.imageio.ImageIO.read(new ByteArrayInputStream(hp.frames.get(hp.refs.get(0)[2])));if(hi.getWidth()!=256||hi.getHeight()!=256||hi.getRGB(0,0)!=0||hi.getRGB(100,105)==0)throw new AssertionError("Native forest resolution and mask");
+    boolean aa=false;for(int yy=0;yy<SIZE;yy++)for(int xx=0;xx<SIZE;xx++){int alpha=hi.getRGB(xx,yy)>>>24;if(alpha>0&&alpha<190)aa=true;}if(!aa)throw new AssertionError("Forest antialiasing");
+    float[] field=new float[heat.w*heat.h];field[1]=1;field[heat.w+1]=1;if(Math.abs(heat.sample(field,.5,.5)-.5)>1e-6)throw new AssertionError("Bilinear forest gradient");
+    System.out.println("UrmanRun PNG/projection/dedup and forest HD tests passed");
   }
   public static void main(String[] args)throws Exception{
     if(args.length==1&&args[0].equals("--self-test")){selfTest();return;}
+    if(args.length==4&&args[0].equals("--replace-forest")){replaceForest(Path.of(args[1]),Path.of(args[2]),Path.of(args[3]));return;}
     if(args.length!=2&&args.length!=4)throw new IllegalArgumentException("UrmanRunTiles INPUT_FRESH OUTPUT_TILES [MIN_Z MAX_Z]");
     run(Path.of(args[0]),Path.of(args[1]),args.length==4?Integer.parseInt(args[2]):0,args.length==4?Integer.parseInt(args[3]):MAX_Z);
   }
