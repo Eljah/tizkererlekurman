@@ -24,7 +24,7 @@ public final class UrmanRunTiles {
     int[] path=new int[16];for(int i=1;i<16;i++)path[i]=((int)Math.round(199*i/15.)<<24)|0x1766b0;
     // 80 colour levels and three coverage levels; last four entries are the antialiased outline.
     int[] heat=new int[245];for(int a=0;a<3;a++)for(int i=0;i<80;i++){double t=i/79.;heat[1+a*80+i]=((a+1)*66+1)<<24|((int)Math.round(220-198*t)<<16)|((int)Math.round(244-115*t)<<8)|(int)Math.round(205-155*t);}for(int i=0;i<4;i++)heat[241+i]=((i+1)*64-1)<<24|0x207a45;
-    int[] mark={0,0xff12613d,0xf2d8f0aa,0xffe9840b};
+    int[] mark={0,0xff12613d,0xf2d8f0aa,0xffe9840b,0xff69736f,0xfff4f5f3};
     int[] diff=new int[33];for(int i=1;i<=16;i++){diff[i]=((int)Math.round(204*i/16.)<<24)|0x2172cc;diff[16+i]=((int)Math.round(204*i/16.)<<24)|0xb22638;}
     int[] flow=new int[16];for(int i=1;i<16;i++)flow[i]=((int)Math.round(235*i/15.)<<24)|0xa13d24;
     return new int[][]{path,heat,mark,diff,flow};
@@ -82,7 +82,7 @@ public final class UrmanRunTiles {
     for(int i=0;i<3;i++){final int m=i;for(Edge e:s[i].edges)box(e.x1,e.y1,e.x2,e.y2,z,6,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).edge(m,e));
       for(Edge e:s[i].flowTotal)box(e.x1,e.y1,e.x2,e.y2,z,7,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).flow(m,e,false));
       for(Edge e:s[i].flowRoots)box(e.x1,e.y1,e.x2,e.y2,z,7,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).flow(m,e,true));
-      for(int j=0;j<s[i].entries.size();j++){final int id=j;Entry e=s[i].entries.get(j);if(e.w[9]>0)box(e.x,e.y,e.x,e.y,z,13,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).marker(m,id));}
+      for(int j=0;j<s[i].entries.size();j++){final int id=j;Entry e=s[i].entries.get(j);box(e.x,e.y,e.x,e.y,z,13,(tx,ty)->t.computeIfAbsent(key(tx,ty),k->new Tile()).marker(m,id));}
     }
     // Difference tiles include cells present in either simulated scenario or reference.
     for(int m=1;m<3;m++){final int mode=m;Map<Long,Cell> cells=new HashMap<>();for(Cell c:s[0].cells){double[] neg=c.w.clone();for(int k=0;k<10;k++)neg[k]=-neg[k];cells.put(key(c.x,c.y),new Cell(c.x,c.y,neg));}
@@ -128,26 +128,28 @@ public final class UrmanRunTiles {
     for(int k=0;k<10;k++){int[] w=widths(es,s,k);if(!Arrays.equals(w,prior)){last=stroke(p,es,w,tx,ty,n);prior=w;}all[k]=last;p.ref(at,mode*10+k,last);}
     for(var e:roots.entrySet()){int root=e.getKey();if(root<0||root>=s.entries.size())throw new IOException("Invalid root "+root);prior=null;last=-1;for(int k=0;k<10;k++){if(roots.size()==1)last=all[k];else{int[] w=widths(e.getValue(),s,k);if(!Arrays.equals(w,prior)){last=stroke(p,e.getValue(),w,tx,ty,n);prior=w;}}p.ref(at,ROOT_BASE+root*30+mode*10+k,last);}}
   }
-  static int flowWidth(double w){return w<1?0:1+Math.min(15,(int)Math.round(14*Math.log10(w)/4));}
-  static void flowLayer(Pack p,int at,int tx,int ty,int n,List<Edge> total,List<Edge> roots,int mode)throws IOException{
-    if(total!=null)flowSeries(p,at,tx,ty,n,total,FLOW+mode*10);
+  // A common per-distance scale for all scenarios, including merged flows.
+  static int flowWidth(double w,double maximum){return w<1?0:1+Math.min(15,(int)Math.round(15*Math.sqrt(Math.min(1,w/Math.max(1,maximum)))));}
+  static double[] flowMaximum(Scenario[] scenarios){double[] max=new double[10];Arrays.fill(max,1);for(Scenario s:scenarios){for(Entry e:s.entries)for(int k=0;k<10;k++)max[k]=Math.max(max[k],e.w[k]);for(Edge e:s.flowTotal)for(int k=0;k<10;k++)max[k]=Math.max(max[k],e.w[k]);}return max;}
+  static void flowLayer(Pack p,int at,int tx,int ty,int n,List<Edge> total,List<Edge> roots,int mode,double[] scale)throws IOException{
+    if(total!=null)flowSeries(p,at,tx,ty,n,total,FLOW+mode*10,scale);
     if(roots!=null){Map<Integer,List<Edge>> byRoot=new HashMap<>();for(Edge e:roots)byRoot.computeIfAbsent(e.root,i->new ArrayList<>()).add(e);
-      for(var e:byRoot.entrySet())flowSeries(p,at,tx,ty,n,e.getValue(),FLOW_ROOT+e.getKey()*30+mode*10);}
+      for(var e:byRoot.entrySet())flowSeries(p,at,tx,ty,n,e.getValue(),FLOW_ROOT+e.getKey()*30+mode*10,scale);}
   }
-  static void flowSeries(Pack p,int at,int tx,int ty,int n,List<Edge> es,int opt)throws IOException{
+  static void flowSeries(Pack p,int at,int tx,int ty,int n,List<Edge> es,int opt,double[] scale)throws IOException{
     int[] prior=null;int last=-1;
-    for(int k=0;k<10;k++){int[] w=new int[es.size()];for(int i=0;i<es.size();i++)w[i]=flowWidth(es.get(i).w[k]);if(!Arrays.equals(w,prior)){last=stroke(p,es,w,tx,ty,n,FLOW_PALETTE);prior=w;}p.ref(at,opt+k,last);}
+    for(int k=0;k<10;k++){int[] w=new int[es.size()];for(int i=0;i<es.size();i++)w[i]=flowWidth(es.get(i).w[k],scale[k]);if(!Arrays.equals(w,prior)){last=stroke(p,es,w,tx,ty,n,FLOW_PALETTE);prior=w;}p.ref(at,opt+k,last);}
   }
   static IndexColorModel palette(int id){int[] colors=PALETTES[id];return new IndexColorModel(8,colors.length,colors,0,true,0,DataBuffer.TYPE_BYTE);}
   static BufferedImage indexed(int size,int id){return new BufferedImage(size,size,BufferedImage.TYPE_BYTE_INDEXED,palette(id));}
   static Color color(int id,int i){return new Color(PALETTES[id][i],true);}
   static int marker(Pack p,List<Integer> ids,Scenario s,int k,int selected,int tx,int ty,int n)throws IOException{
     BufferedImage im=indexed(SIZE,MARK_PALETTE);Graphics2D g=pen(im,false);g.setComposite(AlphaComposite.Src);
-    for(int i:ids){Entry e=s.entries.get(i);double w=e.w[k];if(w<=0)continue;double r=3+8*Math.sqrt(w/s.maximum[k]),u=px(e.x,n,tx),v=px(e.y,n,ty);g.setColor(color(MARK_PALETTE,selected==i?3:1));g.fill(new Ellipse2D.Double(u-r-1,v-r-1,2*r+2,2*r+2));g.setColor(color(MARK_PALETTE,2));g.fill(new Ellipse2D.Double(u-r+1,v-r+1,2*r-2,2*r-2));}
+    for(int i:ids.stream().sorted(Comparator.comparingDouble(i->s.entries.get(i).w[k])).toList()){Entry e=s.entries.get(i);double w=e.w[k];double r=w<=0?2.5:3+8*Math.sqrt(w/s.maximum[k]),u=px(e.x,n,tx),v=px(e.y,n,ty);g.setColor(color(MARK_PALETTE,selected==i?3:w<=0?4:1));g.fill(new Ellipse2D.Double(u-r-1,v-r-1,2*r+2,2*r+2));g.setColor(color(MARK_PALETTE,w<=0?5:2));g.fill(new Ellipse2D.Double(u-r+1,v-r+1,2*r-2,2*r-2));}
     g.dispose();return p.frame(pixels(im),SIZE,MARK_PALETTE);
   }
   static void markers(Pack p,int at,int tx,int ty,int n,Scenario s,List<Integer> ids,int m)throws IOException{
-    if(ids==null)return;for(int k=0;k<10;k++){p.ref(at,ENTRIES+m*10+k,marker(p,ids,s,k,-1,tx,ty,n));for(int id:ids)if(s.entries.get(id).w[k]>0)p.ref(at,SELECTED+id*30+m*10+k,marker(p,List.of(id),s,k,id,tx,ty,n));}
+    if(ids==null)return;for(int k=0;k<10;k++){p.ref(at,ENTRIES+m*10+k,marker(p,ids,s,k,-1,tx,ty,n));for(int id:ids)p.ref(at,SELECTED+id*30+m*10+k,marker(p,List.of(id),s,k,id,tx,ty,n));}
   }
   static void delta(Pack p,int at,int tx,int ty,int n,List<Cell> cells,int mode,double dx,double dy)throws IOException{
     if(cells==null)return;for(int k=0;k<10;k++){BufferedImage im=indexed(HEAT,DELTA_PALETTE);Graphics2D g=pen(im,false);g.setComposite(AlphaComposite.Src);
@@ -198,11 +200,11 @@ public final class UrmanRunTiles {
     }
   }
   record PackResult(String name,long bytes,int frames,int refs){}
-  static PackResult renderBlock(Map.Entry<Long,List<Long>> block,Map<Long,Tile> tiles,int z,int n,Scenario[] s,HeatGrid heat,Path2D forest,double dx,double dy,Path dest)throws IOException{
+  static PackResult renderBlock(Map.Entry<Long,List<Long>> block,Map<Long,Tile> tiles,int z,int n,Scenario[] s,HeatGrid heat,Path2D forest,double dx,double dy,Path dest,double[] flowScale)throws IOException{
     int bx=kx(block.getKey()),by=ky(block.getKey());Pack p=new Pack();block.getValue().sort(Long::compare);
     for(long k:block.getValue()){int tx=kx(k),ty=ky(k),at=(ty%BLOCK)*BLOCK+tx%BLOCK;Tile t=tiles.get(k);
       if(t.forest)heat.draw(p,at,tx,ty,n,forest);
-      for(int m=0;m<3;m++){trees(p,at,tx,ty,n,s[m],t.edges[m],m);flowLayer(p,at,tx,ty,n,t.flowTotal[m],t.flowRoots[m],m);markers(p,at,tx,ty,n,s[m],t.markers[m],m);if(m>0)delta(p,at,tx,ty,n,t.cells[m],m,dx,dy);}
+      for(int m=0;m<3;m++){trees(p,at,tx,ty,n,s[m],t.edges[m],m);flowLayer(p,at,tx,ty,n,t.flowTotal[m],t.flowRoots[m],m,flowScale);markers(p,at,tx,ty,n,s[m],t.markers[m],m);if(m>0)delta(p,at,tx,ty,n,t.cells[m],m,dx,dy);}
     }String name=bx+"-"+by;return new PackResult(name,p.write(dest.resolve("z"+z).resolve(name+".bin")),p.frames.size(),p.refs.size());
   }
   static ObjectNode metadata(Path src,JsonNode manifest)throws IOException{
@@ -213,13 +215,13 @@ public final class UrmanRunTiles {
     Files.createDirectories(dest);Scenario[] s=new Scenario[3];for(int i=0;i<3;i++)s[i]=load(src.resolve(MODES[i]+".json"));
     if(Arrays.stream(s).anyMatch(a->a.entries.size()>665))throw new IOException("Root option range overlaps forest");
     Path2D forest=forest(src.resolve("forest.geojson"));JsonNode manifest=JSON.readTree(src.resolve("manifest.json").toFile());double dx=manifest.path("lonStep").asDouble(),dy=manifest.path("latStep").asDouble();HeatGrid heat=new HeatGrid(forest,s);
-    ObjectNode out=metadata(src,manifest);out.put("format","URT1");out.put("block",BLOCK);out.put("minZoom",min);out.put("maxZoom",max);out.put("release",manifest.path("yomgaqCommit").asText()+"-raster-v5-weighted-forest-branches");Rectangle2D b=forest.getBounds2D();out.putArray("forestBounds").add(lon(b.getMinX())).add(lat(b.getMaxY())).add(lon(b.getMaxX())).add(lat(b.getMinY()));
+    double[] flowScale=flowMaximum(s);ObjectNode out=metadata(src,manifest);out.set("flowScaleMaximum",JSON.valueToTree(flowScale));out.put("flowWidthScale","sqrt-common-per-distance");out.put("format","URT1");out.put("block",BLOCK);out.put("minZoom",min);out.put("maxZoom",max);out.put("release",manifest.path("yomgaqCommit").asText()+"-raster-v9-calibrated-flow");Rectangle2D b=forest.getBounds2D();out.putArray("forestBounds").add(lon(b.getMinX())).add(lat(b.getMaxY())).add(lon(b.getMaxX())).add(lat(b.getMinY()));
     ObjectNode coverage=out.putObject("coverage");long total=0,frames=0,refs=0,packCount=0;
     for(int z=min;z<=max;z++){long start=System.nanoTime();int n=1<<z;Map<Long,Tile> tiles=index(s,forest,z,dx,dy);TreeMap<Long,List<Long>> blocks=new TreeMap<>();
       for(long k:tiles.keySet())blocks.computeIfAbsent(key(kx(k)/BLOCK,ky(k)/BLOCK),a->new ArrayList<>()).add(k);
       ArrayNode active=coverage.putArray(Integer.toString(z));long zb=0,zf=0,zr=0;
       final int level=z;ExecutorService pool=Executors.newFixedThreadPool(Math.min(4,Runtime.getRuntime().availableProcessors()));
-      try {List<Future<PackResult>> jobs=new ArrayList<>();for(var block:blocks.entrySet())jobs.add(pool.submit(()->renderBlock(block,tiles,level,n,s,heat,forest,dx,dy,dest)));
+      try {List<Future<PackResult>> jobs=new ArrayList<>();for(var block:blocks.entrySet())jobs.add(pool.submit(()->renderBlock(block,tiles,level,n,s,heat,forest,dx,dy,dest,flowScale)));
         for(Future<PackResult> job:jobs){PackResult r=job.get();if(r.bytes>0){active.add(r.name);zb+=r.bytes;zf+=r.frames;zr+=r.refs;packCount++;}}
       }finally{pool.shutdownNow();}total+=zb;frames+=zf;refs+=zr;System.out.printf(Locale.ROOT,"z%d: %d candidate tiles, %d packs, %d PNGs, %d option refs, %.2f MiB, %.1f s%n",z,tiles.size(),active.size(),zf,zr,zb/1048576.,(System.nanoTime()-start)/1e9);
     }
@@ -262,7 +264,10 @@ public final class UrmanRunTiles {
     BufferedImage hi=javax.imageio.ImageIO.read(new ByteArrayInputStream(hp.frames.get(hp.refs.get(0)[2])));if(hi.getWidth()!=256||hi.getHeight()!=256||hi.getRGB(0,0)!=0||hi.getRGB(100,105)==0)throw new AssertionError("Native forest resolution and mask");
     boolean aa=false;for(int yy=0;yy<SIZE;yy++)for(int xx=0;xx<SIZE;xx++){int alpha=hi.getRGB(xx,yy)>>>24;if(alpha>0&&alpha<190)aa=true;}if(!aa)throw new AssertionError("Forest antialiasing");
     float[] field=new float[heat.w*heat.h];field[1]=1;field[heat.w+1]=1;if(Math.abs(heat.sample(field,.5,.5)-.5)>1e-6)throw new AssertionError("Bilinear forest gradient");
-    System.out.println("UrmanRun PNG/projection/dedup and forest HD tests passed");
+    if(!(flowWidth(4000,100000)<flowWidth(40000,100000)&&flowWidth(100000,100000)==16&&flowWidth(0,100000)==0))throw new AssertionError("Entrance caliber scale");
+    double[] zero=new double[10];Scenario noDemand=new Scenario(List.of(),List.of(new Entry(left+.3/n,top+.4/n,zero)),List.of(),List.of(),List.of(),weights);
+    if(marker(new Pack(),List.of(0),noDemand,0,-1,tx,ty,n)<0)throw new AssertionError("Zero-weight entrance must be visible");
+    System.out.println("UrmanRun PNG/projection/dedup, caliber and forest HD tests passed");
   }
   public static void main(String[] args)throws Exception{
     if(args.length==1&&args[0].equals("--self-test")){selfTest();return;}
@@ -271,3 +276,4 @@ public final class UrmanRunTiles {
     run(Path.of(args[0]),Path.of(args[1]),args.length==4?Integer.parseInt(args[2]):0,args.length==4?Integer.parseInt(args[3]):MAX_Z);
   }
 }
+

@@ -17,7 +17,7 @@ permissions:
   contents: write
 concurrency:
   group: urmanrun-private-archive
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   generate:
     runs-on: ubuntu-latest
