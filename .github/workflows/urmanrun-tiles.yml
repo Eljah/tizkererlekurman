@@ -73,21 +73,20 @@ jobs:
           compression-level: 0
       - name: Store validated images in Git on the tile-data branch
         run: |
-          cp -a build/site "$RUNNER_TEMP/urmanrun-site"
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          DEST="$RUNNER_TEMP/urmanrun-publish"
           if git fetch origin tile-data; then
-            git switch --detach FETCH_HEAD
-            git switch -c tile-data
-            git rm -r .
+            git worktree add --detach "$DEST" FETCH_HEAD
+            git -C "$DEST" rm -r .
           else
-            git switch --orphan tile-data
+            git worktree add --detach "$DEST" HEAD
+            git -C "$DEST" switch --orphan tile-data
           fi
-          rm -rf tiles/target
-          cp -a "$RUNNER_TEMP/urmanrun-site/." .
-          git add index.html fresh.css tiles.js vendor tiles .nojekyll
-          git diff --cached --quiet || git commit -m "UrmanRun: validated all static PNG tiles z0-19"
-          git push origin HEAD:tile-data
+          cp -a build/site/. "$DEST/"
+          git -C "$DEST" add index.html fresh.css tiles.js vendor tiles .nojekyll
+          git -C "$DEST" diff --cached --quiet || git -C "$DEST" commit -m "UrmanRun: validated all static PNG tiles z0-19"
+          git -C "$DEST" push origin HEAD:tile-data
       - name: Public map publication is handled by YOMGAQ
         run: |
           echo 'https://eljah.github.io/yomgaq/UrmanRun/' >> "$GITHUB_STEP_SUMMARY"
