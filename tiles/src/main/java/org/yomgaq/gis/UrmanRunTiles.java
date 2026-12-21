@@ -302,8 +302,8 @@ public final class UrmanRunTiles {
     Pack picked=new Pack();Edge one=new Edge(left+.15/n,top+.5/n,left+.85/n,top+.5/n,0,weights);
     int thin=flowFrame(picked,List.of(one),tx,ty,n,0,false),thick=flowFrame(picked,List.of(one),tx,ty,n,0,true);
     if(thin<0||thick<0||thin==thick)throw new AssertionError("Selected forest route must have a separate high-contrast frame");
-    double[] strong=new double[10],weak=new double[10],lo=new double[10],hi=new double[10];Arrays.fill(strong,40000);Arrays.fill(weak,.01);Arrays.fill(hi,.5);
-    Edge taper=new Edge(left+.1/n,top+.5/n,left+.9/n,top+.5/n,0,weak,strong,weak,lo,hi);Pack tp=new Pack();int tf=flowFrame(tp,List.of(taper),tx,ty,n,0,true);BufferedImage ti=javax.imageio.ImageIO.read(new ByteArrayInputStream(tp.frames.get(tf)));int wide=0,narrow=0;for(int yy=0;yy<SIZE;yy++){if((ti.getRGB(27,yy)>>>24)>0)wide++;if((ti.getRGB(125,yy)>>>24)>0)narrow++;if((ti.getRGB(180,yy)>>>24)>0)throw new AssertionError("Flow leaked past cutoff");}
+    double[] strong=new double[10],weak=new double[10],lo=new double[10],cutHi=new double[10];Arrays.fill(strong,40000);Arrays.fill(weak,.01);Arrays.fill(cutHi,.5);
+    Edge taper=new Edge(left+.1/n,top+.5/n,left+.9/n,top+.5/n,0,weak,strong,weak,lo,cutHi);Pack tp=new Pack();int tf=flowFrame(tp,List.of(taper),tx,ty,n,0,true);BufferedImage ti=javax.imageio.ImageIO.read(new ByteArrayInputStream(tp.frames.get(tf)));int wide=0,narrow=0;for(int yy=0;yy<SIZE;yy++){if((ti.getRGB(27,yy)>>>24)>0)wide++;if((ti.getRGB(125,yy)>>>24)>0)narrow++;if((ti.getRGB(180,yy)>>>24)>0)throw new AssertionError("Flow leaked past cutoff");}
     if(wide<=narrow||narrow==0||narrow>3)throw new AssertionError("Tapered end width "+wide+"/"+narrow);
     System.out.println("UrmanRun PNG/projection/dedup, caliber and forest HD tests passed");
   }
