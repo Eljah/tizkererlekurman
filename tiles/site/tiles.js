@@ -6,7 +6,7 @@ Object.assign(words,{
  profileFull:['Барлык рөхсәт ителгән кичүләр','Все разрешённые переходы','All permitted crossings'],
  profileSurface:['Җир асты һәм җир өсте кичүләреннән башка','Без подземных и надземных переходов','Without underpasses or overpasses'],
  profilePending:['Икенче вариантның тайллары әле бастырылмаган','Тайлы второго варианта пока не опубликованы','Second-profile tiles are not published yet'],
- removedEdges:['Алынган граф кырлары','Исключено направленных рёбер графа','Directed graph edges removed'],
+ removedEdges:['Алынган граф кырлары','Исключено рёбер графа','Graph edges removed'],
  depth:['Урман эчендәге агым тирәнлеге','Глубина видимого потока в лесу','Visible forest flow depth'],
  noFlow:['Бу чик өчен күрсәтелерлек агым юк','При выбранном расстоянии видимого потока нет','No visible flow at this distance'],
  nowSurfaceFull:['Хәзерге тоннель ябык','Нынешний тоннель закрыт','Current tunnel closed'],
