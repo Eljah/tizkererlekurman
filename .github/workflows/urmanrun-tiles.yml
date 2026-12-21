@@ -36,6 +36,21 @@ jobs:
           REF="$INPUT_REF"
           if [ -z "$REF" ] && [ -f tiles/REQUEST ]; then REF=$(sed -n 's/^input=//p' tiles/REQUEST | head -1); fi
           REF="${REF:-a074b79de1bdd5e4d3d1930a4c326f8ba94ee035}"
+          if [[ "$REF" =~ ^wait:([0-9a-f]{40})$ ]]; then
+            EXPECTED="${BASH_REMATCH[1]}"
+            # Wait for the exact calculated revision to be rasterized and archived publicly.
+            for attempt in $(seq 1 120); do
+              CANDIDATE=$(git ls-remote https://github.com/Eljah/yomgaq.git refs/heads/urmanrun-tiles-data | cut -f1)
+              if [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]]; then
+                if curl -fsSL --max-time 20 "https://raw.githubusercontent.com/Eljah/yomgaq/$CANDIDATE/UrmanRun/fresh/manifest.json" -o "$RUNNER_TEMP/urmanrun-manifest.json" &&
+                   python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["yomgaqCommit"] == sys.argv[2]' "$RUNNER_TEMP/urmanrun-manifest.json" "$EXPECTED"; then
+                  REF="$CANDIDATE"
+                  break
+                fi
+              fi
+              sleep 60
+            done
+          fi
           [[ "$REF" =~ ^[0-9a-f]{40}$ ]] || exit 1
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
@@ -56,7 +71,9 @@ jobs:
         run: |
           mkdir -p build/site/tiles
           if [ "${{ inputs.reuse_archive }}" = true ] || { [ "$GITHUB_EVENT_NAME" = push ] && grep -q '^reuse_archive=true$' tiles/REQUEST 2>/dev/null; }; then
-            git clone --depth=1 --single-branch --branch urmanrun-tiles-data https://github.com/Eljah/yomgaq.git "$RUNNER_TEMP/urmanrun-raster"
+            git init "$RUNNER_TEMP/urmanrun-raster"
+            git -C "$RUNNER_TEMP/urmanrun-raster" fetch --depth=1 https://github.com/Eljah/yomgaq.git ${{ steps.source.outputs.ref }}
+            git -C "$RUNNER_TEMP/urmanrun-raster" checkout --detach FETCH_HEAD
             python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["calculation"] == json.load(open(sys.argv[2])), "Archive source does not match requested input"' "$RUNNER_TEMP/urmanrun-raster/tiles/metadata.json" source/UrmanRun/fresh/manifest.json
             cp -a "$RUNNER_TEMP/urmanrun-raster/tiles/." build/site/tiles/
           else
