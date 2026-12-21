@@ -2,6 +2,10 @@ name: UrmanRun static tiles and dedicated Pages
 on:
   workflow_dispatch:
     inputs:
+      source_ref:
+        description: YOMGAQ published input commit SHA containing fresh scenario JSON
+        type: string
+        default: a074b79de1bdd5e4d3d1930a4c326f8ba94ee035
       reuse_archive:
         description: Reuse the validated public YOMGAQ raster archive instead of rendering again
         type: boolean
@@ -26,10 +30,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Resolve immutable YOMGAQ source revision
+        id: source
+        env:
+          INPUT_REF: ${{ inputs.source_ref }}
+        run: |
+          REF="$INPUT_REF"
+          if [ -z "$REF" ] && [ -f tiles/REQUEST ]; then REF=$(sed -n 's/^input=//p' tiles/REQUEST | head -1); fi
+          REF="${REF:-a074b79de1bdd5e4d3d1930a4c326f8ba94ee035}"
+          [[ "$REF" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: Eljah/yomgaq
-          ref: a074b79de1bdd5e4d3d1930a4c326f8ba94ee035
+          ref: ${{ steps.source.outputs.ref }}
           path: source
           sparse-checkout: |
             UrmanRun/fresh
@@ -70,6 +84,7 @@ jobs:
           else
             git switch --orphan tile-data
           fi
+          rm -rf tiles/target
           cp -a "$RUNNER_TEMP/urmanrun-site/." .
           git add index.html fresh.css tiles.js vendor tiles .nojekyll
           git commit -m "UrmanRun: validated all static PNG tiles z0-19"
